@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BikeStores Back Office</title>
+    <link rel="icon" href="./assets/img/icon.png" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="./assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="page-shell container-fluid py-4">
+    <header class="mb-5 header-hero">
+        <div class="header-hero-inner">
+            <div class="header-copy">
+                <div class="hero-kicker"><i class="fas fa-bolt"></i> Bike Retail Platform</div>
+                <h1 class="hero-title m-0">BikeStores Control Room</h1>
+                <p class="hero-subtitle m-0">Run products, inventory and team operations from one premium dashboard.</p>
+                <div class="hero-chips mt-3">
+                    <span class="hero-chip"><i class="fas fa-box-open"></i> Product Catalog</span>
+                    <span class="hero-chip"><i class="fas fa-warehouse"></i> Multi-Store Inventory</span>
+                    <span class="hero-chip"><i class="fas fa-user-shield"></i> Role-Based Access</span>
+                </div>
+                <div class="mt-3">
+                    <a class="btn btn-api-docs" href="./swagger-ui.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-book"></i> API Docs (Swagger UI)
+                    </a>
+                </div>
+                <div class="hero-stats mt-4" id="heroStats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="statProducts">—</span>
+                        <span class="hero-stat-label">Products</span>
+                    </div>
+                    <div class="hero-stat-sep"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="statBrands">—</span>
+                        <span class="hero-stat-label">Brands</span>
+                    </div>
+                    <div class="hero-stat-sep"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="statStores">—</span>
+                        <span class="hero-stat-label">Stores</span>
+                    </div>
+                    <div class="hero-stat-sep"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="statEmployees">—</span>
+                        <span class="hero-stat-label">Employees</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sessionBox" class="d-none session-card glass-card text-start text-md-end">
+                <div class="session-label">Connected User</div>
+                <div class="session-name" id="sessionName"></div>
+                <div class="session-meta mt-1">
+                    <span id="sessionRole" class="badge text-bg-primary"></span>
+                    <span class="session-divider">|</span>
+                    <span>Store <strong id="sessionStore">-</strong></span>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline-danger btn-sm mt-3"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="alertBox" class="mb-3"></section>
+
+    <section id="loginSection" class="login-split-section">
+        <div class="login-split-image">
+            <div class="login-split-overlay">
+                <div class="login-split-quote">
+                    <i class="fas fa-bicycle"></i>
+                    <blockquote>Every ride begins<br><strong>with the right bike.</strong></blockquote>
+                </div>
+            </div>
+        </div>
+        <div class="login-split-form">
+            <div class="login-form-inner">
+                <div class="login-brand mb-4">
+                    <span class="login-brand-dot"></span>
+                    <span class="login-brand-name">BikeStores</span>
+                </div>
+                <h2 class="login-form-title">Welcome back</h2>
+                <p class="login-form-sub">Sign in to access your store management portal.</p>
+                <form id="loginForm" class="vstack gap-3 mt-4">
+                    <div>
+                        <label for="loginEmail" class="form-label"><i class="fas fa-envelope"></i> Email</label>
+                        <input id="loginEmail" name="email" class="form-control form-control-lg" type="email" placeholder="your@email.com" required>
+                    </div>
+                    <div>
+                        <label for="loginPassword" class="form-label"><i class="fas fa-lock"></i> Password</label>
+                        <input id="loginPassword" name="password" class="form-control form-control-lg" type="password" placeholder="••••••••" required>
+                    </div>
+                    <button class="btn btn-lg btn-success w-100 fw-bold mt-1" type="submit"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                </form>
+                <p class="login-hint mt-4">Use your employee credentials to log in.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="appSection" class="d-none">
+        <ul class="nav nav-pills gap-2 flex-wrap mb-4 menu-tabs" id="menuTabs">
+            <li class="nav-item"><button class="nav-link active" data-view="products"><i class="fas fa-shopping-bag"></i> Products</button></li>
+            <li class="nav-item"><button class="nav-link" data-view="brands"><i class="fas fa-building"></i> Brands</button></li>
+            <li class="nav-item"><button class="nav-link" data-view="categories"><i class="fas fa-tags"></i> Categories</button></li>
+            <li class="nav-item"><button class="nav-link" data-view="stores"><i class="fas fa-map-marker-alt"></i> Stores</button></li>
+            <li class="nav-item"><button class="nav-link" data-view="stocks"><i class="fas fa-boxes"></i> Stocks</button></li>
+            <li class="nav-item d-none" data-role-view="employees"><button class="nav-link" data-view="employees"><i class="fas fa-users"></i> Employees</button></li>
+            <li class="nav-item"><button class="nav-link" data-view="profile"><i class="fas fa-user-circle"></i> My Profile</button></li>
+        </ul>
+
+        <div id="view-products" class="view-pane">
+            <div class="view-header mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 class="h3 m-0"><i class="fas fa-shopping-bag text-success"></i> Products</h2>
+                <div class="btn-group btn-group-sm view-mode-toggle" id="productViewMode" role="group" aria-label="Product view mode">
+                    <button type="button" class="btn btn-outline-secondary active" data-mode="cards"><i class="fas fa-th-large"></i> Cards</button>
+                    <button type="button" class="btn btn-outline-secondary" data-mode="table"><i class="fas fa-table"></i> Table</button>
+                </div>
+            </div>
+            <div class="card shadow-sm mb-3 filter-card">
+                <div class="card-body">
+                    <h3 class="h6 mb-3"><i class="fas fa-filter"></i> Product Filters</h3>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-3">
+                            <label class="form-label" for="filterBrand"><i class="fas fa-tag"></i> Brand</label>
+                            <select id="filterBrand" class="form-select"><option value="">All</option></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label" for="filterCategory"><i class="fas fa-folder"></i> Category</label>
+                            <select id="filterCategory" class="form-select"><option value="">All</option></select>
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <label class="form-label" for="filterYear"><i class="fas fa-calendar"></i> Year</label>
+                            <input id="filterYear" class="form-control" type="number" min="1900" max="2100">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="filterMin"><i class="fas fa-dollar-sign"></i> Min Price</label>
+                            <input id="filterMin" class="form-control" type="number" step="0.01" min="0">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="filterMax"><i class="fas fa-dollar-sign"></i> Max Price</label>
+                            <input id="filterMax" class="form-control" type="number" step="0.01" min="0">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="sortProductBy"><i class="fas fa-sort"></i> Sort By</label>
+                            <select id="sortProductBy" class="form-select">
+                                <option value="product_id">ID</option>
+                                <option value="product_name">Name</option>
+                                <option value="brand_name">Brand</option>
+                                <option value="category_name">Category</option>
+                                <option value="model_year">Year</option>
+                                <option value="list_price">Price</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="sortProductDir"><i class="fas fa-arrow-down-a-z"></i> Order</label>
+                            <select id="sortProductDir" class="form-select">
+                                <option value="asc">Ascending</option>
+                                <option value="desc">Descending</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="productsTable"></div>
+            <div class="card shadow-sm mt-4 form-card">
+                <div class="card-body">
+                    <h3 class="h6 mb-3"><i class="fas fa-plus-circle"></i> Create / Update Product</h3>
+                    <form id="productForm" class="row g-2">
+                        <input type="hidden" name="product_id">
+                        <div class="col-12 col-md-4"><input class="form-control" name="product_name" placeholder="Product name" required></div>
+                        <div class="col-6 col-md-2"><select class="form-select" name="brand_id" required></select></div>
+                        <div class="col-6 col-md-2"><select class="form-select" name="category_id" required></select></div>
+                        <div class="col-6 col-md-2"><input class="form-control" name="model_year" type="number" min="1900" max="2100" placeholder="Model year (e.g. 2026)" required></div>
+                        <div class="col-6 col-md-2"><input class="form-control" name="list_price" type="number" min="0" step="0.01" placeholder="Price (e.g. 999.99)" required></div>
+                        <div class="col-12 d-flex gap-2">
+                            <button class="btn btn-success" type="submit"><i class="fas fa-save"></i> Save Product</button>
+                            <button id="productReset" class="btn btn-outline-secondary" type="button"><i class="fas fa-redo"></i> Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-brands" class="view-pane d-none">
+            <div class="view-header mb-4">
+                <h2 class="h3"><i class="fas fa-building text-info"></i> Brands</h2>
+            </div>
+            <div id="brandsTable"></div>
+            <div class="card shadow-sm mt-4 form-card"><div class="card-body">
+                <h3 class="h6 mb-3"><i class="fas fa-plus-circle"></i> Create / Update Brand</h3>
+                <form id="brandForm" class="d-flex gap-2 flex-wrap">
+                    <input type="hidden" name="brand_id">
+                    <input class="form-control form-control-sm w-auto" name="brand_name" placeholder="Brand name" required>
+                    <button class="btn btn-success btn-sm" type="submit"><i class="fas fa-save"></i> Save</button>
+                    <button id="brandReset" class="btn btn-outline-secondary btn-sm" type="button"><i class="fas fa-redo"></i> Reset</button>
+                </form>
+            </div></div>
+        </div>
+
+        <div id="view-categories" class="view-pane d-none">
+            <div class="view-header mb-4">
+                <h2 class="h3"><i class="fas fa-tags text-warning"></i> Categories</h2>
+            </div>
+            <div id="categoriesTable"></div>
+            <div class="card shadow-sm mt-4 form-card"><div class="card-body">
+                <h3 class="h6 mb-3"><i class="fas fa-plus-circle"></i> Create / Update Category</h3>
+                <form id="categoryForm" class="d-flex gap-2 flex-wrap">
+                    <input type="hidden" name="category_id">
+                    <input class="form-control form-control-sm w-auto" name="category_name" placeholder="Category name" required>
+                    <button class="btn btn-success btn-sm" type="submit"><i class="fas fa-save"></i> Save</button>
+                    <button id="categoryReset" class="btn btn-outline-secondary btn-sm" type="button"><i class="fas fa-redo"></i> Reset</button>
+                </form>
+            </div></div>
+        </div>
+
+        <div id="view-stores" class="view-pane d-none">
+            <div class="view-header mb-4">
+                <h2 class="h3"><i class="fas fa-map-marker-alt text-danger"></i> Stores</h2>
+            </div>
+            <div id="storesTable"></div>
+            <div class="card shadow-sm mt-4 form-card"><div class="card-body">
+                <h3 class="h6 mb-3"><i class="fas fa-plus-circle"></i> Create / Update Store</h3>
+                <form id="storeForm" class="row g-2">
+                    <input type="hidden" name="store_id">
+                    <div class="col-12 col-md-4"><input class="form-control" name="store_name" placeholder="Store name" required></div>
+                    <div class="col-6 col-md-2"><input class="form-control" name="phone" placeholder="Phone"></div>
+                    <div class="col-6 col-md-3"><input class="form-control" name="email" placeholder="Email" type="email"></div>
+                    <div class="col-12 col-md-3"><input class="form-control" name="street" placeholder="Street"></div>
+                    <div class="col-6 col-md-3"><input class="form-control" name="city" placeholder="City"></div>
+                    <div class="col-6 col-md-1"><input class="form-control" name="state" placeholder="State"></div>
+                    <div class="col-6 col-md-2"><input class="form-control" name="zip_code" placeholder="Zip code"></div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-success" type="submit"><i class="fas fa-save"></i> Save Store</button>
+                        <button id="storeReset" class="btn btn-outline-secondary" type="button"><i class="fas fa-redo"></i> Reset</button>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+
+        <div id="view-stocks" class="view-pane d-none">
+            <div class="view-header mb-4">
+                <h2 class="h3"><i class="fas fa-boxes text-secondary"></i> Stocks</h2>
+            </div>
+            <div id="stocksTable"></div>
+            <div class="card shadow-sm mt-4 form-card"><div class="card-body">
+                <h3 class="h6 mb-3"><i class="fas fa-pen"></i> Update Stock</h3>
+                <form id="stockForm" class="row g-2">
+                    <input type="hidden" name="stock_id">
+                    <div class="col-12 col-md-4"><select class="form-select" name="store_id" required></select></div>
+                    <div class="col-12 col-md-4">
+                        <input id="stockProductSearch" class="form-control mb-2" type="text" placeholder="Search product in list...">
+                        <select class="form-select" name="product_id" required></select>
+                    </div>
+                    <div class="col-12 col-md-2"><input class="form-control" name="quantity" type="number" min="0" required></div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-success" type="submit"><i class="fas fa-save"></i> Update Stock</button>
+                        <button id="stockReset" class="btn btn-outline-secondary" type="button"><i class="fas fa-redo"></i> Reset</button>
+                    </div>
+                    <div class="col-12"><small class="text-secondary">Select a stock row and click Edit before updating quantity.</small></div>
+                </form>
+            </div></div>
+        </div>
+
+        <div id="view-employees" class="view-pane d-none">
+            <div class="view-header mb-4">
+                <h2 class="h3"><i class="fas fa-users text-primary"></i> Employees</h2>
+            </div>
+            <div id="employeesTable"></div>
+            <div class="card shadow-sm mt-4 form-card"><div class="card-body">
+                <h3 class="h6 mb-3"><i class="fas fa-plus-circle"></i> Create Employee</h3>
+                <form id="employeeForm" class="row g-2">
+                    <div class="col-12 col-md-3"><input class="form-control" name="employee_name" placeholder="Name" required></div>
+                    <div class="col-12 col-md-3"><input class="form-control" name="employee_email" placeholder="Email" type="email" required></div>
+                    <div class="col-12 col-md-2"><input class="form-control" name="employee_password" placeholder="Password" type="password" required></div>
+                    <div class="col-12 col-md-2"><select class="form-select" name="employee_role" required></select></div>
+                    <div class="col-12 col-md-2"><select class="form-select" name="store_id" required></select></div>
+                    <div class="col-12"><button class="btn btn-success" type="submit"><i class="fas fa-plus"></i> Add Employee</button></div>
+                </form>
+            </div></div>
+        </div>
+
+        <div id="view-profile" class="view-pane d-none">
+            <div class="view-header mb-4">
+                <h2 class="h3"><i class="fas fa-user-circle text-success"></i> My Profile</h2>
+            </div>
+            <div class="card shadow-sm form-card"><div class="card-body">
+                <form id="profileForm" class="row g-3">
+                    <div class="col-12 col-md-4"><label class="form-label"><i class="fas fa-user"></i> Name</label><input class="form-control" name="employee_name" required></div>
+                    <div class="col-12 col-md-4"><label class="form-label"><i class="fas fa-envelope"></i> Email</label><input class="form-control" name="employee_email" type="email" required></div>
+                    <div class="col-12 col-md-4"><label class="form-label"><i class="fas fa-lock"></i> New Password (optional)</label><input class="form-control" name="employee_password" type="password"></div>
+                    <div class="col-12"><button class="btn btn-success" type="submit"><i class="fas fa-save"></i> Update Profile</button></div>
+                </form>
+            </div></div>
+        </div>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/api.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>

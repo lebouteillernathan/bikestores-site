@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BikeStores API Documentation - Swagger UI</title>
+    <link rel="icon" href="./assets/img/icon.png" type="image/png">
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+    <style>
+        :root {
+            --docs-bg-start: #f4f7fb;
+            --docs-bg-end: #dde8f7;
+            --docs-card: #ffffff;
+            --docs-text: #182433;
+            --docs-accent: #0f6d8f;
+            --docs-muted: #5a6b7f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Manrope", "Segoe UI", sans-serif;
+            color: var(--docs-text);
+            background: radial-gradient(circle at top right, #ffffff 0%, var(--docs-bg-start) 45%, var(--docs-bg-end) 100%);
+        }
+
+        .docs-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 2rem;
+        }
+
+        .docs-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .docs-title {
+            margin: 0;
+            font-size: 1.8rem;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+        }
+
+        .docs-subtitle {
+            margin: 0.35rem 0 0;
+            color: var(--docs-muted);
+            font-size: 0.95rem;
+        }
+
+        .docs-links {
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .docs-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.55rem 0.85rem;
+            border: 1px solid #b8c8de;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--docs-text);
+            background: #fdfefe;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .docs-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(10, 39, 79, 0.15);
+        }
+
+        .docs-link.primary {
+            border-color: transparent;
+            color: #ffffff;
+            background: linear-gradient(120deg, #15799d 0%, #0f6d8f 100%);
+        }
+
+        .swagger-host {
+            background: var(--docs-card);
+            border: 1px solid #d8e2f0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(14, 33, 62, 0.09);
+        }
+
+        #swagger-ui {
+            min-height: 70vh;
+        }
+
+        .swagger-ui .topbar {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .docs-title {
+                font-size: 1.5rem;
+            }
+
+            .docs-shell {
+                padding-top: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="docs-shell">
+    <div class="docs-topbar">
+        <div>
+            <h1 class="docs-title">BikeStores API Documentation</h1>
+            <p class="docs-subtitle">OpenAPI 3.0 reference powered by Swagger UI.</p>
+        </div>
+        <div class="docs-links">
+            <a class="docs-link" href="./index.html">Back to dashboard</a>
+            <a class="docs-link primary" href="https://editor.swagger.io/" target="_blank" rel="noopener noreferrer">Open Swagger Editor</a>
+        </div>
+    </div>
+
+    <div class="swagger-host">
+        <div id="swagger-ui"></div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>
+    window.onload = function () {
+        window.ui = SwaggerUIBundle({
+            url: "./openapi.yaml",
+            dom_id: "#swagger-ui",
+            deepLinking: true,
+            displayRequestDuration: true,
+            tryItOutEnabled: true,
+            persistAuthorization: true,
+            docExpansion: "none"
+        });
+    };
+</script>
+</body>
+</html>
